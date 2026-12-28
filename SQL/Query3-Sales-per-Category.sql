@@ -1,12 +1,11 @@
-SELECT 
-p.product_category_name,
-COUNT (oi.order_id) as Total_sales,
-ROUND(SUM(oi.price),2) as Total_revenue,
-ROUND(SUM(oi.price) / COUNT(oi.order_id), 2) AS medium_ticket
-from olist_order_items_dataset as oi
-LEFT JOIN olist_products_dataset as p
-ON oi.product_id = p.product_id
-LEFT JOIN olist_orders_dataset as o
-on oi.order_id = o.order_id
-GROUP BY p.product_category_name
-ORDER BY Total_revenue DESC
+-- 03. Itens vendidos, receita e preco medio por categoria (sem frete)
+SELECT
+    COALESCE(p.product_category_name, 'sem_categoria') AS Category,
+    COUNT(*)                                           AS Items_Sold,
+    CAST(SUM(oi.price) AS DECIMAL(14,2))               AS Total_Revenue,
+    CAST(AVG(oi.price) AS DECIMAL(10,2))               AS Average_Item_Price
+FROM dbo.olist_order_items_dataset AS oi
+LEFT JOIN dbo.olist_products_dataset AS p
+    ON oi.product_id = p.product_id
+GROUP BY COALESCE(p.product_category_name, 'sem_categoria')
+ORDER BY Total_Revenue DESC;

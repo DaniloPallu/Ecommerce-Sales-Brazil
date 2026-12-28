@@ -1,11 +1,19 @@
-SELECT 
-c.customer_state,
-COUNT(o.order_id) as Total_Order_State,
-ROUND(AVG(oi.price),2) as Ticket_Medium_State
-from olist_customers_dataset as c
-LEFT JOIN olist_orders_dataset as o
-ON c.customer_id = o.customer_id
-LEFT JOIN olist_order_items_dataset as oi
-ON o.order_id = oi.order_id
-GROUP BY customer_state
-ORDER BY Ticket_Medium_State DESC
+-- 04. Pedidos, receita e ticket medio por estado do cliente (sem frete)
+-- Soma os itens por pedido antes do JOIN, para cada pedido contar uma vez so
+WITH Order_Items AS (
+    SELECT order_id, SUM(price) AS Order_Value
+    FROM dbo.olist_order_items_dataset
+    GROUP BY order_id
+)
+SELECT
+    c.customer_state,
+    COUNT(*)                                   AS Total_Orders,
+    CAST(SUM(oi.Order_Value) AS DECIMAL(14,2)) AS Total_Revenue,
+    CAST(AVG(oi.Order_Value) AS DECIMAL(10,2)) AS Average_Ticket
+FROM dbo.olist_orders_dataset AS o
+INNER JOIN dbo.olist_customers_dataset AS c
+    ON o.customer_id = c.customer_id
+INNER JOIN Order_Items AS oi
+    ON o.order_id = oi.order_id
+GROUP BY c.customer_state
+ORDER BY Total_Revenue DESC;
